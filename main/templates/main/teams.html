@@ -1,0 +1,135 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block title %}Jamoalar — SQUAD.GG{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'main/css/teams.css' %}" />
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Jamoalar (Squads)</h1>
+      <p class="page-subtitle">Jamoa tuzing, o'yinchilarni roster'ga qo'shing va turnirlarga tayyorlaning</p>
+    </div>
+    <div>
+      <button type="button" class="btn btn-primary" id="newTeamBtn">+ Jamoa yaratish</button>
+    </div>
+  </div>
+
+  <div id="teamsGrid" class="teams-grid">
+    <div class="card">Yuklanmoqda...</div>
+  </div>
+</div>
+
+<!-- Create Team Modal -->
+<div class="modal-backdrop" id="createTeamModal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 class="modal-title">Yangi Jamoa Yaratish</h3>
+      <button type="button" class="modal-close" data-close-modal="createTeamModal">&times;</button>
+    </div>
+    <form id="createTeamForm" class="form-grid">
+      <div class="form-group">
+        <label for="teamName">Jamoa nomi *</label>
+        <input id="teamName" class="input" type="text" required placeholder="Tashkent Tigers" />
+      </div>
+      <div class="two-col">
+        <div class="form-group">
+          <label for="teamTag">Tag (qisqartma)</label>
+          <input id="teamTag" class="input" type="text" maxlength="10" placeholder="TT" />
+        </div>
+        <div class="form-group">
+          <label for="teamGame">O'yin *</label>
+          <select id="teamGame" class="select" required></select>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:6px;">
+        <button type="button" class="btn btn-secondary" data-close-modal="createTeamModal">Bekor qilish</button>
+        <button type="submit" class="btn btn-primary">Yaratish</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Add Member Modal -->
+<div class="modal-backdrop" id="addMemberModal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 class="modal-title">Jamoaga A'zo Qo'shish</h3>
+      <button type="button" class="modal-close" data-close-modal="addMemberModal">&times;</button>
+    </div>
+    <form id="addMemberForm" class="form-grid">
+      <input type="hidden" id="addMemberTeamId" value="" />
+      <div class="form-group">
+        <label for="memberSearchInput">O'yinchi qidirish (username yoki nickname)</label>
+        <input id="memberSearchInput" class="input" type="text" placeholder="Kamida 1 harf yozing..." autocomplete="off" />
+      </div>
+      <div id="userSearchResults" class="search-results"></div>
+
+      <div class="two-col">
+        <div class="form-group">
+          <label for="memberUsername">Yoki aniq Username</label>
+          <input id="memberUsername" class="input" type="text" placeholder="masalan: mem" />
+        </div>
+        <div class="form-group">
+          <label for="memberRole">Rol</label>
+          <select id="memberRole" class="select">
+            <option value="player">O'yinchi (Player)</option>
+            <option value="sub">Zaxira (Sub)</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:6px;">
+        <button type="button" class="btn btn-secondary" data-close-modal="addMemberModal">Bekor qilish</button>
+        <button type="submit" class="btn btn-primary">Qo'shish</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Team Chat Modal -->
+<div class="modal-backdrop" id="teamChatModal">
+  <div class="modal-dialog chat-dialog">
+    <div class="modal-header">
+      <div>
+        <h3 class="modal-title" id="chatTeamTitle">Jamoa Chati</h3>
+        <div class="chat-live-status">
+          <span class="chat-dot"></span> Jonli chat • Avto-yangilanadi
+        </div>
+      </div>
+      <div class="chat-header-actions">
+        <button type="button" class="btn btn-danger btn-sm" id="clearChatBtn" style="display:none;">
+          🗑️ Chatni tozalash
+        </button>
+        <button type="button" class="modal-close" data-close-modal="teamChatModal">&times;</button>
+      </div>
+    </div>
+
+    <div id="chatMessagesBox" class="chat-messages">
+      <div class="chat-empty">Xabarlar yuklanmoqda...</div>
+    </div>
+
+    <form id="teamChatForm" class="chat-form">
+      <input type="hidden" id="chatTeamId" value="" />
+      <input
+        id="chatInput"
+        class="input"
+        type="text"
+        maxlength="1000"
+        placeholder="Jamoadoshlarga xabar yozing..."
+        autocomplete="off"
+        required
+      />
+      <button type="submit" class="btn btn-primary">Yuborish</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'main/js/teams.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,134 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block title %}Squad Finder (LFG) — SQUAD.GG{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'main/css/lfg.css' %}" />
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Squad Finder (LFG)</h1>
+      <p class="page-subtitle">O'zingizga mos jamoadosh yoki tayyor squad toping</p>
+    </div>
+    <div>
+      <button type="button" class="btn btn-primary" id="newLfgBtn">+ E'lon berish</button>
+    </div>
+  </div>
+
+  <section class="card filter-bar">
+    <div class="filter-grid">
+      <div class="form-group">
+        <label for="filterGame">O'yin</label>
+        <select id="filterGame" class="select">
+          <option value="">Barcha o'yinlar</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="filterType">E'lon turi</label>
+        <select id="filterType" class="select">
+          <option value="">Barchasi</option>
+          <option value="need_players">O'yinchi kerak</option>
+          <option value="need_team">Jamoa qidiryapman</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="filterMic">Mikrofon</label>
+        <select id="filterMic" class="select">
+          <option value="">Farqi yo'q</option>
+          <option value="true">Mikrofon bor</option>
+          <option value="false">Mikrofonsiz</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="filterRank">Rank qidirish</label>
+        <input id="filterRank" class="input" type="text" placeholder="Faceit 6 / Ace..." />
+      </div>
+      <div class="form-group">
+        <label for="filterActive">Holat</label>
+        <select id="filterActive" class="select">
+          <option value="true">Faqat faol</option>
+          <option value="">Barchasi</option>
+          <option value="false">Yopilgan</option>
+        </select>
+      </div>
+    </div>
+    <div class="filter-actions">
+      <button type="button" class="btn btn-secondary btn-sm" id="resetFiltersBtn">Filterni tozalash</button>
+    </div>
+  </section>
+
+  <section id="lfgGrid" class="lfg-grid">
+    <div class="card">Yuklanmoqda...</div>
+  </section>
+</div>
+
+<div class="modal-backdrop" id="lfgModal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 class="modal-title" id="lfgModalTitle">Yangi LFG e'loni</h3>
+      <button type="button" class="modal-close" data-close-modal="lfgModal">&times;</button>
+    </div>
+    <form id="lfgForm" class="form-grid">
+      <input type="hidden" id="lfgEditId" value="" />
+      <div class="two-col">
+        <div class="form-group">
+          <label for="lfgGame">O'yin *</label>
+          <select id="lfgGame" class="select" required></select>
+        </div>
+        <div class="form-group">
+          <label for="lfgType">Tur *</label>
+          <select id="lfgType" class="select" required>
+            <option value="need_players">O'yinchi kerak</option>
+            <option value="need_team">Jamoa qidiryapman</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="lfgTitle">Sarlavha *</label>
+        <input id="lfgTitle" class="input" type="text" required placeholder="CS2 Premier / Faceit stackga 2 kishi kerak" />
+      </div>
+
+      <div class="two-col">
+        <div class="form-group">
+          <label for="lfgRank">Talab qilinadigan rank</label>
+          <input id="lfgRank" class="input" type="text" placeholder="Faceit 5+ / Ace" />
+        </div>
+        <div class="form-group">
+          <label for="lfgSlots">Kerakli o'rin (slots)</label>
+          <input id="lfgSlots" class="input" type="number" min="1" max="10" value="1" required />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="lfgPlayTime">O'ynash vaqti *</label>
+        <input id="lfgPlayTime" class="input" type="text" required placeholder="20:00 - 23:30 (Toshkent)" />
+      </div>
+
+      <div class="two-col">
+        <label class="checkbox-label">
+          <input id="lfgHasMic" type="checkbox" checked />
+          <span>Mikrofon majburiy / bor</span>
+        </label>
+        <label class="checkbox-label" id="lfgActiveWrap" style="display:none;">
+          <input id="lfgIsActive" type="checkbox" checked />
+          <span>E'lon faol</span>
+        </label>
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:6px;">
+        <button type="button" class="btn btn-secondary" data-close-modal="lfgModal">Bekor qilish</button>
+        <button type="submit" class="btn btn-primary" id="lfgSubmitBtn">Saqlash</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'main/js/lfg.js' %}"></script>
+{% endblock %}

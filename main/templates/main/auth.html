@@ -1,0 +1,91 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block title %}Kirish & Ro'yxatdan o'tish — SQUAD.GG{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'main/css/auth.css' %}" />
+{% endblock %}
+
+{% block content %}
+<div class="container auth-wrap">
+  <div class="card auth-card">
+    <div class="auth-header">
+      <span class="badge badge-cyan">GAMER ACCESS</span>
+      <h1>Tizimga kirish</h1>
+      <p>Squad Finder'da e'lon berish, jamoa tuzish va turnirga yozilish uchun akkauntingizga kiring.</p>
+    </div>
+
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab active" data-tab="login">Kirish (Login)</button>
+      <button type="button" class="auth-tab" data-tab="register">Ro'yxatdan o'tish</button>
+    </div>
+
+    <form id="loginForm" class="form-grid auth-panel active">
+      <div class="form-group">
+        <label for="loginUsername">Username</label>
+        <input id="loginUsername" class="input" type="text" required placeholder="masalan: sardor" />
+      </div>
+      <div class="form-group">
+        <label for="loginPassword">Parol</label>
+        <input id="loginPassword" class="input" type="password" required placeholder="••••••••" />
+      </div>
+      <button type="submit" class="btn btn-primary" id="loginSubmit">Kirish</button>
+    </form>
+
+    <form id="registerForm" class="form-grid auth-panel">
+      <div class="auth-row">
+        <div class="form-group">
+          <label for="regUsername">Username *</label>
+          <input id="regUsername" class="input" type="text" required placeholder="azamat99" />
+        </div>
+        <div class="form-group">
+          <label for="regNickname">Gamer Nickname</label>
+          <input id="regNickname" class="input" type="text" placeholder="AzaCS (ixtiyoriy)" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Jins (Gender) *</label>
+        <div class="gender-picker" role="radiogroup" aria-label="Jins tanlash">
+          <label class="gender-option">
+            <input type="radio" name="regGender" value="male" required checked />
+            <span>♂️ Male (Erkak)</span>
+          </label>
+          <label class="gender-option">
+            <input type="radio" name="regGender" value="female" required />
+            <span>♀️ Female (Ayol)</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="auth-row">
+        <div class="form-group">
+          <label for="regEmail">Email</label>
+          <input id="regEmail" class="input" type="email" placeholder="player@example.com" />
+        </div>
+        <div class="form-group">
+          <label for="regTelegram">Telegram username</label>
+          <input id="regTelegram" class="input" type="text" placeholder="azamat_tg (@ siz)" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="regPassword">Parol *</label>
+        <input id="regPassword" class="input" type="password" required placeholder="Kamida 8 ta belgi" />
+      </div>
+
+      <div class="form-group">
+        <label for="regBio">Qisqacha bio</label>
+        <textarea id="regBio" class="textarea" placeholder="Qaysi rollarda o'ynaysiz?"></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary" id="regSubmit">Akkaunt yaratish</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'main/js/auth.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,255 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block title %}Turnirlar & Bracket — SQUAD.GG{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'main/css/tournaments.css' %}" />
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Turnirlar & Bracket</h1>
+      <p class="page-subtitle">Jamoangizni turnirga yozing, unikal kodli dalil yuklang va jonli setkani kuzating</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-secondary" id="viewPassesBtn">🎖️ Tariflar & Ranklar</button>
+      <button type="button" class="btn btn-secondary" id="adminGrantTokenBtn" style="display:none;">🪙 Token berish</button>
+      <button type="button" class="btn btn-primary" id="newTournamentBtn">+ Turnir yaratish</button>
+    </div>
+  </div>
+
+  <!-- Tournament List View -->
+  <section id="tournamentListView">
+    <div id="tournamentsGrid" class="tournaments-grid">
+      <div class="card">Yuklanmoqda...</div>
+    </div>
+  </section>
+
+  <!-- Tournament Detail + Bracket View -->
+  <section id="tournamentDetailView" style="display:none;">
+    <div class="detail-topbar">
+      <button type="button" class="btn btn-secondary btn-sm" id="backToListBtn">← Barcha turnirlar</button>
+    </div>
+
+    <div class="card tournament-hero" id="tournamentHero"></div>
+
+    <div class="detail-columns">
+      <!-- Registration / Captain Box -->
+      <div class="card">
+        <h3 class="block-title">Jamoa bilan ariza berish</h3>
+        <div id="captainRegisterBox"></div>
+      </div>
+
+      <!-- Registrations List + Admin Approval -->
+      <div class="card">
+        <div class="block-head">
+          <h3 class="block-title">Arizalar (<span id="regCount">0</span>)</h3>
+          <button type="button" class="btn btn-primary btn-sm" id="generateBracketBtn" style="display:none;">
+            🚀 Turnirni Boshlash
+          </button>
+        </div>
+        <div id="registrationsList" class="registrations-list"></div>
+      </div>
+    </div>
+
+    <div class="card bracket-section">
+      <div class="block-head">
+        <h3 class="block-title">Single-Elimination Bracket</h3>
+        <span class="badge badge-cyan" id="bracketMetaBadge">Setka kutilmoqda</span>
+      </div>
+      <div id="startCodeBanner" class="start-code-banner" style="display:none;"></div>
+      <div id="bracketBoard" class="bracket-board"></div>
+    </div>
+  </section>
+</div>
+
+<!-- Create Tournament Modal -->
+<div class="modal-backdrop" id="createTournamentModal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 class="modal-title">Yangi Turnir Yaratish</h3>
+      <button type="button" class="modal-close" data-close-modal="createTournamentModal">&times;</button>
+    </div>
+    <form id="createTournamentForm" class="form-grid">
+      <div class="form-group">
+        <label for="tourTitle">Turnir nomi *</label>
+        <input id="tourTitle" class="input" type="text" required placeholder="Tashkent Open Cup #1" />
+      </div>
+      <div class="two-col">
+        <div class="form-group">
+          <label for="tourGame">O'yin *</label>
+          <select id="tourGame" class="select" required></select>
+        </div>
+        <div class="form-group">
+          <label for="tourMaxTeams">Maksimal jamoalar</label>
+          <input id="tourMaxTeams" class="input" type="number" min="2" max="64" value="8" required />
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="form-group">
+          <label for="tourStartsAt">Boshlanish vaqti *</label>
+          <input id="tourStartsAt" class="input" type="datetime-local" required />
+        </div>
+        <div class="form-group">
+          <label for="tourStatus">Holati</label>
+          <select id="tourStatus" class="select">
+            <option value="registration">Ro'yxatdan o'tish (registration)</option>
+            <option value="draft">Qoralama (draft)</option>
+          </select>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="form-group">
+          <label for="tourPrizeTokens">Sovrin (Token) *</label>
+          <input id="tourPrizeTokens" class="input" type="number" min="0" step="1000" value="1000000" required />
+        </div>
+        <div class="form-group">
+          <label for="tourPrize">Qo'shimcha izoh</label>
+          <input id="tourPrize" class="input" type="text" placeholder="1 000 000 Token + Kubok" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="tourRules">Qoidalar</label>
+        <textarea id="tourRules" class="textarea" placeholder="Har bir matchda unikal kodli screenshot majburiy. Soxta/eski rasm uchun diskvalifikatsiya!"></textarea>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button type="button" class="btn btn-secondary" data-close-modal="createTournamentModal">Bekor qilish</button>
+        <button type="submit" class="btn btn-primary">Yaratish</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Submit Match Result Modal -->
+<div class="modal-backdrop" id="matchResultModal">
+  <div class="modal-dialog pass-dialog">
+    <div class="modal-header">
+      <h3 class="modal-title">Match Natijasini Kiritish</h3>
+      <button type="button" class="modal-close" data-close-modal="matchResultModal">&times;</button>
+    </div>
+    <div id="resProofsPreview" class="proofs-preview-box"></div>
+    <div id="resFinalPrizeNote" class="final-prize-note" style="display:none;"></div>
+    <form id="matchResultForm" class="form-grid" style="margin-top:14px;">
+      <input type="hidden" id="resMatchId" value="" />
+      <div class="two-col">
+        <div class="form-group">
+          <label id="resTeamALabel" for="resScoreA">Team A Hisob</label>
+          <input id="resScoreA" class="input" type="number" min="0" value="0" required />
+        </div>
+        <div class="form-group">
+          <label id="resTeamBLabel" for="resScoreB">Team B Hisob</label>
+          <input id="resScoreB" class="input" type="number" min="0" value="0" required />
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="resWinner">G'olib jamoa *</label>
+        <select id="resWinner" class="select" required></select>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button type="button" class="btn btn-secondary" data-close-modal="matchResultModal">Bekor qilish</button>
+        <button type="submit" class="btn btn-success">Natijani tasdiqlash</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Submit Match Proof (Anti-Cheat Screenshot) Modal -->
+<div class="modal-backdrop" id="matchProofModal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 class="modal-title">📸 Dalil (Screenshot) Yuklash</h3>
+      <button type="button" class="modal-close" data-close-modal="matchProofModal">&times;</button>
+    </div>
+    <div class="proof-code-banner">
+      <span>O'yin chatida/lobbyda shu kod ko'rinishi shart:</span>
+      <strong id="proofMatchCodeBadge">SQGG-000000</strong>
+    </div>
+    <form id="matchProofForm" class="form-grid" style="margin-top:14px;">
+      <input type="hidden" id="proofMatchId" value="" />
+      <div class="form-group" id="proofTeamSelectWrap">
+        <label for="proofTeamSelect">Jamoangiz</label>
+        <select id="proofTeamSelect" class="select"></select>
+      </div>
+      <div class="form-group">
+        <label for="proofScreenshot">Screenshot rasm *</label>
+        <input id="proofScreenshot" class="input" type="file" accept="image/*" required />
+      </div>
+      <div class="form-group">
+        <label for="proofNote">Izoh (hisob / match ID)</label>
+        <input id="proofNote" class="input" type="text" placeholder="Masalan: 16-11 yutdik, kod chatda yozilgan" />
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button type="button" class="btn btn-secondary" data-close-modal="matchProofModal">Bekor qilish</button>
+        <button type="submit" class="btn btn-primary">Dalilni yuborish</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 4-Tier Organizer Pass Modal -->
+<div class="modal-backdrop" id="organizerPassModal">
+  <div class="modal-dialog pass-dialog wide-pass-dialog">
+    <div class="modal-header">
+      <div>
+        <h3 class="modal-title">Turnir Yaratish Ruxsatnomasi & Sayt Unvonlari</h3>
+        <div class="pass-balance-line">
+          Sizning balansingiz: <strong id="passBalanceValue">🪙 0 Token</strong>
+          <span id="passCurrentRankBadge" style="margin-left:8px;"></span>
+        </div>
+      </div>
+      <button type="button" class="modal-close" data-close-modal="organizerPassModal">&times;</button>
+    </div>
+
+    <div class="plans-grid four-plans" id="plansGrid">
+      <div style="color:var(--text-muted);">Tariflar yuklanmoqda...</div>
+    </div>
+
+    <div class="token-contact-box">
+      <div>
+        <strong>Token sotib olish (1 000 Token = 1 000 so'm):</strong>
+        <p>
+          To'lov qilib token olish uchun saytimizga kiring va adminga xabar yozing — pul o'tkazganingizdan so'ng admin hisobingizga token beradi. Superadmin uchun barcha tariflar bepul!
+        </p>
+      </div>
+      <a href="https://mukh.onrender.com" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+        mukh.onrender.com ga o'tish ↗
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Grant Token Modal -->
+<div class="modal-backdrop" id="grantTokenModal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 class="modal-title">Superadmin: Token Berish</h3>
+      <button type="button" class="modal-close" data-close-modal="grantTokenModal">&times;</button>
+    </div>
+    <form id="grantTokenForm" class="form-grid">
+      <div class="form-group">
+        <label for="grantUsername">Username / Nickname (bo'sh = o'zingizga)</label>
+        <input id="grantUsername" class="input" type="text" placeholder="masalan: Jovoh1r" />
+      </div>
+      <div class="form-group">
+        <label for="grantAmount">Token miqdori *</label>
+        <input id="grantAmount" class="input" type="number" min="1" value="25000" required />
+      </div>
+      <div class="form-group">
+        <label for="grantNote">Izoh</label>
+        <input id="grantNote" class="input" type="text" placeholder="mukh.onrender.com orqali to'lov" />
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button type="button" class="btn btn-secondary" data-close-modal="grantTokenModal">Bekor qilish</button>
+        <button type="submit" class="btn btn-success">Token berish</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'main/js/tournaments.js' %}"></script>
+{% endblock %}

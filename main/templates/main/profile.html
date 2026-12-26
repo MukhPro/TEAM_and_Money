@@ -1,0 +1,253 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block title %}Profil & Akkaunt — SQUAD.GG{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'main/css/profile.css' %}" />
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Gamer Profil & Akkaunt</h1>
+      <p class="page-subtitle">O'yinchi kartangiz, ranklaringiz va akkaunt xavfsizligi boshqaruvi</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-secondary" id="logoutBtn">Tizimdan chiqish</button>
+    </div>
+  </div>
+
+  <div id="profileAuthGate" class="empty-state" style="display:none;">
+    <h3>Profilni ko'rish uchun tizimga kiring</h3>
+    <p>Avtorizatsiyadan o'tganingizdan so'ng o'yinchi profilingiz va ranklaringiz shu yerda ochiladi.</p>
+    <a href="{% url 'page-auth' %}" class="btn btn-primary" style="margin-top:14px;">Kirish / Ro'yxatdan o'tish</a>
+  </div>
+
+  <div id="profileDashboard" class="profile-layout" style="display:none;">
+    <aside class="card gamer-card">
+      <div class="gamer-avatar" id="gamerAvatar">GG</div>
+      <h2 class="gamer-nick" id="gamerNick">—</h2>
+      <div class="gamer-username" id="gamerUsername">@username</div>
+      <div class="gamer-badges" id="gamerBadges"></div>
+      <div class="wallet-box">
+        <div class="wallet-label">Token Hamyoni</div>
+        <div class="wallet-balance" id="walletBalance">🪙 0 Token</div>
+        <div class="wallet-pass" id="walletPassStatus">Turnir ruxsatnomasi: Yo'q</div>
+        <a href="https://mukh.onrender.com" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="width:100%;margin-top:10px;">
+          Token olish • mukh.onrender.com ↗
+        </a>
+      </div>
+      <p class="gamer-bio" id="gamerBio">Bio kiritilmagan.</p>
+
+      <div class="ranks-preview">
+        <h3>O'yin Ranklari</h3>
+        <div id="ranksList" class="ranks-list"></div>
+      </div>
+    </aside>
+
+    <div class="profile-forms">
+      <section class="card">
+        <div class="section-head">
+          <h3>O'yinchi Profili</h3>
+          <button type="button" class="btn btn-danger btn-sm" id="deleteProfileBtn">Profilni o'chirish</button>
+        </div>
+        <form id="profileForm" class="form-grid">
+          <div class="three-col">
+            <div class="form-group">
+              <label for="profNickname">Nickname</label>
+              <input id="profNickname" class="input" type="text" required />
+            </div>
+            <div class="form-group">
+              <label for="profGender">Jins (Gender)</label>
+              <select id="profGender" class="select">
+                <option value="">Tanlanmagan</option>
+                <option value="male">Male (Erkak)</option>
+                <option value="female">Female (Ayol)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="profTelegram">Telegram Username</label>
+              <input id="profTelegram" class="input" type="text" placeholder="username (@ siz)" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="profBio">Bio</label>
+            <textarea id="profBio" class="textarea" placeholder="O'yin tajribangiz, qulay vaqtingiz..."></textarea>
+          </div>
+          <div>
+            <button type="submit" class="btn btn-primary">Profilni saqlash</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h3>O'yin bo'yicha Rank Qo'shish / Yangilash</h3>
+        </div>
+        <form id="rankForm" class="form-grid">
+          <div class="three-col">
+            <div class="form-group">
+              <label for="rankGame">O'yin</label>
+              <select id="rankGame" class="select" required></select>
+            </div>
+            <div class="form-group">
+              <label for="rankLabel">Rank</label>
+              <input id="rankLabel" class="input" type="text" required placeholder="Faceit 8 / Ace / Div 2" />
+            </div>
+            <div class="form-group">
+              <label for="rankRole">Rol</label>
+              <input id="rankRole" class="input" type="text" placeholder="AWPer / IGL / Support" />
+            </div>
+          </div>
+          <div>
+            <button type="submit" class="btn btn-success">Rankni saqlash</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h3>Akkaunt Ma'lumotlari</h3>
+        </div>
+        <form id="accountForm" class="form-grid">
+          <div class="two-col">
+            <div class="form-group">
+              <label for="accUsername">Username</label>
+              <input id="accUsername" class="input" type="text" required />
+            </div>
+            <div class="form-group">
+              <label for="accEmail">Email</label>
+              <input id="accEmail" class="input" type="email" />
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="form-group">
+              <label for="accFirstName">Ism</label>
+              <input id="accFirstName" class="input" type="text" />
+            </div>
+            <div class="form-group">
+              <label for="accLastName">Familiya</label>
+              <input id="accLastName" class="input" type="text" />
+            </div>
+          </div>
+          <div>
+            <button type="submit" class="btn btn-secondary">Akkauntni yangilash</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h3>Parolni Almashtirish</h3>
+        </div>
+        <form id="passwordForm" class="form-grid">
+          <div class="two-col">
+            <div class="form-group">
+              <label for="curPassword">Joriy parol</label>
+              <input id="curPassword" class="input" type="password" required />
+            </div>
+            <div class="form-group">
+              <label for="newPassword">Yangi parol</label>
+              <input id="newPassword" class="input" type="password" required />
+            </div>
+          </div>
+          <div>
+            <button type="submit" class="btn btn-secondary">Parolni yangilash</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card admin-token-card" id="adminTokenCard" style="display:none;">
+        <div class="section-head">
+          <h3>🛡️ Superadmin: O'zimga / Boshqalarga Token Tashlash</h3>
+        </div>
+        <div class="quick-token-row">
+          <button type="button" class="btn btn-success btn-sm" data-self-token="5000">+5 000 (1 kun)</button>
+          <button type="button" class="btn btn-success btn-sm" data-self-token="25000">+25 000 (1 oy)</button>
+          <button type="button" class="btn btn-success btn-sm" data-self-token="1000000">+1 000 000 (1 yil)</button>
+          <button type="button" class="btn btn-primary btn-sm" data-self-token="7000000">+7 000 000 (Umrlik)</button>
+        </div>
+        <form id="adminTokenForm" class="form-grid" style="margin-top:14px;">
+          <div class="two-col">
+            <div class="form-group">
+              <label for="adminTokenUserSelect">Foydalanuvchini tanlang</label>
+              <select id="adminTokenUserSelect" class="select">
+                <option value="">-- O'zimga yoki pastga yozing --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="adminTokenUsername">Yoki Username / Nickname yozing</label>
+              <input id="adminTokenUsername" class="input" type="text" placeholder="masalan: Jovoh1r (bo'sh = o'zingizga)" />
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="form-group">
+              <label for="adminTokenAmount">Miqdor (Token) *</label>
+              <input id="adminTokenAmount" class="input" type="number" min="1" value="1000000" required />
+            </div>
+            <div class="form-group">
+              <label for="adminTokenNote">Izoh</label>
+              <input id="adminTokenNote" class="input" type="text" placeholder="mukh.onrender.com orqali to'lov" />
+            </div>
+          </div>
+          <div class="quick-token-row">
+            <button type="submit" class="btn btn-success" id="grantTokenBtn">+ Token tashlash</button>
+            <button type="button" class="btn btn-danger" id="deductTokenBtn">- Token yechib olish</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h3>Token Tarixi</h3>
+          <div class="tx-head-actions">
+            <button type="button" class="btn btn-danger btn-sm" id="clearTokenTxBtn" style="display:none;">🗑️ Tarixni tozalash</button>
+            <a href="{% url 'page-tournaments' %}" class="btn btn-secondary btn-sm">Turnirlar →</a>
+          </div>
+        </div>
+        <div id="tokenTxList" class="tx-list">
+          <div style="color:var(--text-muted);font-size:0.9rem;">Yuklanmoqda...</div>
+        </div>
+      </section>
+
+      <section class="card danger-zone">
+        <div class="section-head">
+          <h3>Xavfli hudud — Akkauntni o'chirish</h3>
+        </div>
+        <p class="danger-desc">
+          Akkauntni o'chirsangiz, barcha e'lonlaringiz, profilingiz va tokenlaringiz butunlay o'chiriladi.
+        </p>
+        <button type="button" class="btn btn-danger" id="openDeleteAccountBtn">Akkauntni butunlay o'chirish</button>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="deleteAccountModal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 class="modal-title">Akkauntni o'chirishni tasdiqlang</h3>
+      <button type="button" class="modal-close" data-close-modal="deleteAccountModal">&times;</button>
+    </div>
+    <form id="deleteAccountForm" class="form-grid">
+      <p style="margin:0;color:var(--text-muted);">
+        Tasdiqlash uchun parolingizni kiriting (yoki bo'sh qoldiring):
+      </p>
+      <div class="form-group">
+        <label for="delAccPassword">Parol</label>
+        <input id="delAccPassword" class="input" type="password" placeholder="Joriy parolingiz" />
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button type="button" class="btn btn-secondary" data-close-modal="deleteAccountModal">Bekor qilish</button>
+        <button type="submit" class="btn btn-danger">Ha, o'chirish</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'main/js/profile.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}SQUAD.GG — Gamer Squad Finder & Tournament Bracket{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'main/css/base.css' %}" />
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="{% url 'page-home' %}" class="brand">
+        <span class="brand-hex">◆</span>
+        <span class="brand-text">SQUAD<span class="accent">.GG</span></span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Menyuni ochish">☰</button>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="{% url 'page-home' %}" class="nav-link {% if request.resolver_match.url_name == 'page-home' %}active{% endif %}">Bosh sahifa</a>
+        <a href="{% url 'page-lfg' %}" class="nav-link {% if request.resolver_match.url_name == 'page-lfg' %}active{% endif %}">Squad Finder</a>
+        <a href="{% url 'page-teams' %}" class="nav-link {% if request.resolver_match.url_name == 'page-teams' %}active{% endif %}">Jamoalar</a>
+        <a href="{% url 'page-tournaments' %}" class="nav-link {% if request.resolver_match.url_name == 'page-tournaments' %}active{% endif %}">Turnirlar</a>
+        <div class="nav-auth" id="navAuth">
+          <a href="{% url 'page-auth' %}" class="btn btn-primary btn-sm">Kirish / Ro'yxatdan o'tish</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-hex">◆</span> <strong>SQUAD.GG</strong> — Local Esports Hub
+      </div>
+      <div class="footer-links">
+        <a href="{% url 'page-lfg' %}">LFG</a>
+        <a href="{% url 'page-teams' %}">Jamoalar</a>
+        <a href="{% url 'page-tournaments' %}">Turnirlar</a>
+        <a href="/api/" target="_blank">REST API</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="{% static 'main/js/api.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

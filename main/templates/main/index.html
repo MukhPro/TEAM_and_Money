@@ -1,0 +1,111 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block title %}SQUAD.GG — Bosh sahifa{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'main/css/home.css' %}" />
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <section class="hero">
+    <div class="hero-content">
+      <span class="badge badge-cyan">ESPORTS COMMUNITY HUB</span>
+      <h1 class="hero-title">
+        JAMOANGNI TOP.<br />
+        <span class="hero-gradient">TURNIRDA G'OLIB BO'L.</span>
+      </h1>
+      <p class="hero-desc">
+        Roblox, PUBG, CS2, CS 1.6, CS:GO va Minecraft o'yinchilari uchun tezkor Squad Finder,
+        jamoa boshqaruvi hamda jonli chat tizimi.
+      </p>
+      <div class="hero-actions">
+        <a href="{% url 'page-lfg' %}" class="btn btn-primary">Squad Finder'ga o'tish</a>
+        <a href="{% url 'page-tournaments' %}" class="btn btn-secondary">Turnirlarni ko'rish</a>
+        <a href="{% url 'page-auth' %}" class="btn btn-ghost" id="heroAuthBtn">Profil ochish →</a>
+      </div>
+    </div>
+
+    <div class="hero-hud">
+      <div class="hud-card">
+        <span class="hud-label">Qo'llab-quvvatlanadigan o'yinlar</span>
+        <strong class="hud-value" id="statGames">—</strong>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label">Faol LFG e'lonlar</span>
+        <strong class="hud-value accent" id="statLfg">—</strong>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label">Ro'yxatdan o'tgan jamoalar</span>
+        <strong class="hud-value" id="statTeams">—</strong>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label">Turnirlar</span>
+        <strong class="hud-value" id="statTournaments">—</strong>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Qanday ishlaydi?</h2>
+    </div>
+    <div class="flow-grid">
+      <article class="card flow-step">
+        <span class="step-num">01</span>
+        <h3>Gamer Profil</h3>
+        <p>Ro'yxatdan o'ting, Telegram va o'yin bo'yicha ranklaringizni qo'shing.</p>
+      </article>
+      <article class="card flow-step">
+        <span class="step-num">02</span>
+        <h3>Squad Finder</h3>
+        <p>O'zingizga mos o'yinchi yoki jamoa toping — mikrofon, rank va vaqt bo'yicha filtrlang.</p>
+      </article>
+      <article class="card flow-step">
+        <span class="step-num">03</span>
+        <h3>Jamoa Tuzish</h3>
+        <p>Kapitan sifatida jamoa oching, do'stlaringizni roster'ga qo'shing.</p>
+      </article>
+      <article class="card flow-step">
+        <span class="step-num">04</span>
+        <h3>Tournament Bracket</h3>
+        <p>Turnirga ariza bering va Single-Elimination setkada finalgacha kurashing.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section split-preview">
+    <div>
+      <div class="section-head">
+        <h2>So'nggi Squad E'lonlar</h2>
+        <a href="{% url 'page-lfg' %}" class="see-all">Barchasi →</a>
+      </div>
+      <div class="preview-list" id="recentLfgList">
+        <div class="card">Yuklanmoqda...</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-head">
+        <h2>Yaqin va Jonli Turnirlar</h2>
+        <a href="{% url 'page-tournaments' %}" class="see-all">Barchasi →</a>
+      </div>
+      <div class="preview-list" id="recentTournamentsList">
+        <div class="card">Yuklanmoqda...</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>O'yinlar katalogi</h2>
+    </div>
+    <div class="games-strip" id="gamesStrip"></div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'main/js/home.js' %}"></script>
+{% endblock %}
