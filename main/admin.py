@@ -2,6 +2,7 @@ from django.contrib import admin
 
 from .models import (
     Game,
+    GlobalChatMessage,
     LFGPost,
     Match,
     MatchProof,
@@ -95,6 +96,13 @@ class TeamMembershipAdmin(admin.ModelAdmin):
 class TeamMessageAdmin(admin.ModelAdmin):
     list_display = ("id", "team", "sender", "content", "is_censored", "created_at")
     list_filter = ("team", "is_censored")
+    search_fields = ("content", "sender__username")
+
+
+@admin.register(GlobalChatMessage)
+class GlobalChatMessageAdmin(admin.ModelAdmin):
+    list_display = ("id", "sender", "content", "is_censored", "created_at")
+    list_filter = ("is_censored",)
     search_fields = ("content", "sender__username")
 
 

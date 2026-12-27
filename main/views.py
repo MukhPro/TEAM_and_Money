@@ -16,6 +16,7 @@ from rest_framework.views import APIView
 from .bracket import _advance_winner, generate_single_elimination_bracket
 from .models import (
     Game,
+    GlobalChatMessage,
     LFGPost,
     Match,
     MatchProof,
@@ -33,6 +34,7 @@ from .serializers import (
     ChangePasswordSerializer,
     DeleteAccountSerializer,
     GameSerializer,
+    GlobalChatMessageSerializer,
     LFGPostSerializer,
     LoginSerializer,
     MatchProofSerializer,
@@ -1049,3 +1051,51 @@ class MatchResultView(APIView):
                     )
 
         return Response(MatchSerializer(match).data)
+
+
+class GlobalChatMessageListCreateView(APIView):
+    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
+
+    def get(self, request):
+        qs = GlobalChatMessage.objects.select_related("sender", "sender__player_profile")
+        if after_id := request.query_params.get("after"):
+            if after_id.isdigit():
+                qs = qs.filter(id__gt=int(after_id))
+        latest_ids = list(
+            qs.order_by("-id").values_list("id", flat=True)[: GlobalChatMessage.MAX_MESSAGES]
+        )
+        messages = GlobalChatMessage.objects.select_related(
+            "sender", "sender__player_profile"
+        ).filter(id__in=latest_ids).order_by("created_at", "id")
+        return Response(GlobalChatMessageSerializer(messages, many=True).data)
+
+    @transaction.atomic
+    def post(self, request):
+        serializer = GlobalChatMessageSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        msg = serializer.save(sender=request.user)
+        return Response(GlobalChatMessageSerializer(msg).data, status=status.HTTP_201_CREATED)
+
+    def delete(self, request):
+        if not request.user.is_authenticated or not request.user.is_staff:
+            return Response(
+                {"detail": "Butun chatni faqat admin tozalay oladi."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        GlobalChatMessage.objects.all().delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class GlobalChatMessageDeleteView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def delete(self, request, pk):
+        msg = get_object_or_404(GlobalChatMessage, pk=pk)
+        if msg.sender_id != request.user.id and not request.user.is_staff:
+            return Response(
+                {"detail": "Faqat xabar muallifi yoki admin o'chira oladi."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        msg.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+

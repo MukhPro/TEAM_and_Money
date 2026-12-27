@@ -13,6 +13,7 @@ from rest_framework.test import APITestCase
 
 from .models import (
     Game,
+    GlobalChatMessage,
     LFGPost,
     Match,
     MatchProof,
@@ -220,6 +221,7 @@ class GameAndLFGTests(APITestCase):
             ("/lfg/", "lfg.css", "lfg.js"),
             ("/teams/", "teams.css", "teams.js"),
             ("/tournaments/", "tournaments.css", "tournaments.js"),
+            ("/chats/", "chats.css", "chats.js"),
             ("/auth/", "auth.css", "auth.js"),
             ("/profile/", "profile.css", "profile.js"),
         ]
@@ -887,3 +889,118 @@ class TournamentAndBracketTests(APITestCase):
         teammate.player_profile.refresh_from_db()
         self.assertEqual(self.captains[0].player_profile.token_balance, 1_000_000)
         self.assertEqual(teammate.player_profile.token_balance, 1_000_000)
+
+
+class GlobalChatTests(APITestCase):
+    def setUp(self):
+        self.user_a = User.objects.create_user(username="player_a", password="Password123!")
+        self.user_b = User.objects.create_user(username="player_b", password="Password123!")
+        self.admin = User.objects.create_user(
+            username="chat_admin", password="Password123!", is_staff=True
+        )
+        PlayerProfile.objects.create(
+            user=self.user_a,
+            nickname="AlphaGamer",
+            site_rank=PlayerProfile.SiteRank.GENERAL,
+        )
+        PlayerProfile.objects.create(user=self.user_b, nickname="BetaGamer")
+        self.url = reverse("global-chat-list")
+
+    def test_guest_can_read_but_only_authenticated_users_can_post(self):
+        self.assertEqual(self.client.get(self.url).status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            self.client.post(self.url, {"content": "Salom hammaga"}, format="json").status_code,
+            status.HTTP_401_UNAUTHORIZED,
+        )
+
+        self.client.force_authenticate(user=self.user_a)
+        res = self.client.post(self.url, {"content": "Salom hammaga!"}, format="json")
+        self.assertEqual(res.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(res.data["sender_nickname"], "AlphaGamer")
+        self.assertEqual(res.data["sender_site_rank"], PlayerProfile.SiteRank.GENERAL)
+
+        # Guest and other users can read the message
+        self.client.force_authenticate(user=None)
+        guest_read = self.client.get(self.url)
+        self.assertEqual(guest_read.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(guest_read.data), 1)
+        self.assertEqual(guest_read.data[0]["content"], "Salom hammaga!")
+
+    def test_rolling_50_messages_fifo_eviction(self):
+        # User A sends the 1st message
+        self.client.force_authenticate(user=self.user_a)
+        first_resp = self.client.post(
+            self.url, {"content": "Mening birinchi xabarim"}, format="json"
+        )
+        self.assertEqual(first_resp.status_code, status.HTTP_201_CREATED)
+        first_id = first_resp.data["id"]
+
+        # 49 more messages are posted after User A (total = 50): User A's message still exists
+        self.client.force_authenticate(user=self.user_b)
+        second_id = None
+        for i in range(1, 50):
+            resp = self.client.post(
+                self.url, {"content": f"Xabar #{i}"}, format="json"
+            )
+            self.assertEqual(resp.status_code, status.HTTP_201_CREATED)
+            if i == 1:
+                second_id = resp.data["id"]
+
+        self.assertEqual(GlobalChatMessage.objects.count(), 50)
+        self.assertTrue(GlobalChatMessage.objects.filter(pk=first_id).exists())
+
+        # 50th message after User A (51st overall): 1st message must be deleted, count remains 50
+        msg_50_after = self.client.post(
+            self.url, {"content": "50-chi keyingi xabar"}, format="json"
+        )
+        self.assertEqual(msg_50_after.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(GlobalChatMessage.objects.count(), 50)
+        self.assertFalse(GlobalChatMessage.objects.filter(pk=first_id).exists())
+        self.assertTrue(GlobalChatMessage.objects.filter(pk=second_id).exists())
+
+        # One more message added -> oldest remaining (#second_id) is deleted, keeping 50
+        msg_51_after = self.client.post(
+            self.url, {"content": "51-chi keyingi xabar"}, format="json"
+        )
+        self.assertEqual(msg_51_after.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(GlobalChatMessage.objects.count(), 50)
+        self.assertFalse(GlobalChatMessage.objects.filter(pk=second_id).exists())
+
+        # API returns all 50 in chronological order ending with the newest message
+        list_resp = self.client.get(self.url)
+        self.assertEqual(list_resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(list_resp.data), 50)
+        self.assertEqual(list_resp.data[0]["content"], "Xabar #2")
+        self.assertEqual(list_resp.data[-1]["content"], "51-chi keyingi xabar")
+
+    def test_profanity_masking_and_delete_permissions(self):
+        self.client.force_authenticate(user=self.user_a)
+        res = self.client.post(self.url, {"content": "Salom blyat!"}, format="json")
+        self.assertEqual(res.status_code, status.HTTP_201_CREATED)
+        self.assertTrue(res.data["is_censored"])
+        self.assertTrue(res.data["was_censored"])
+        self.assertEqual(res.data["content"], "Salom ###!")
+        msg_id = res.data["id"]
+
+        # Another normal user cannot delete someone else's message or clear chat
+        self.client.force_authenticate(user=self.user_b)
+        self.assertEqual(
+            self.client.delete(reverse("global-chat-delete", args=[msg_id])).status_code,
+            status.HTTP_403_FORBIDDEN,
+        )
+        self.assertEqual(self.client.delete(self.url).status_code, status.HTTP_403_FORBIDDEN)
+
+        # Author can delete their own message
+        self.client.force_authenticate(user=self.user_a)
+        self.assertEqual(
+            self.client.delete(reverse("global-chat-delete", args=[msg_id])).status_code,
+            status.HTTP_204_NO_CONTENT,
+        )
+        self.assertEqual(GlobalChatMessage.objects.count(), 0)
+
+        # Staff can clear all chat messages
+        self.client.post(self.url, {"content": "Test 1"}, format="json")
+        self.client.force_authenticate(user=self.admin)
+        self.assertEqual(self.client.delete(self.url).status_code, status.HTTP_204_NO_CONTENT)
+        self.assertEqual(GlobalChatMessage.objects.count(), 0)
+

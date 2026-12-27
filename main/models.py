@@ -321,4 +321,24 @@ class MatchProof(models.Model):
     class Meta:
         ordering = ["-created_at", "-id"]
 
+
+class GlobalChatMessage(models.Model):
+    MAX_MESSAGES = 50
+
+    sender = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="global_chat_messages",
+    )
+    content = models.TextField(max_length=1000)
+    is_censored = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at", "id"]
+
+    def __str__(self):
+        return f"{self.sender.username}: {self.content[:30]}"
+
+
         

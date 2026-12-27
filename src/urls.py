@@ -38,6 +38,7 @@ urlpatterns = [
     path('lfg/', TemplateView.as_view(template_name='main/lfg.html'), name='page-lfg'),
     path('teams/', TemplateView.as_view(template_name='main/teams.html'), name='page-teams'),
     path('tournaments/', TemplateView.as_view(template_name='main/tournaments.html'), name='page-tournaments'),
+    path('chats/', TemplateView.as_view(template_name='main/chats.html'), name='page-chats'),
     path('auth/', TemplateView.as_view(template_name='main/auth.html'), name='page-auth'),
     path('profile/', TemplateView.as_view(template_name='main/profile.html'), name='page-profile'),
     path('api/health/', api_health, name='api-health'),

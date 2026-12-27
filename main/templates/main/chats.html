@@ -1,0 +1,69 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block title %}Chats — SQUAD.GG{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'main/css/chats.css' %}" />
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Umumiy Chat (Chats)</h1>
+      <p class="page-subtitle">
+        Hamma o'yinchilar bilan jonli muloqot — oxirgi 50 ta xabar saqlanadi
+      </p>
+    </div>
+    <div class="chats-header-badges">
+      <div class="chats-live-pill">
+        <span class="chats-live-dot"></span>
+        Jonli • Avto-yangilanadi
+      </div>
+      <span class="badge badge-cyan" id="chatCountBadge">0 / 50</span>
+      <button type="button" class="btn btn-danger btn-sm" id="clearGlobalChatBtn" style="display:none;">
+        🗑️ Chatni tozalash
+      </button>
+    </div>
+  </div>
+
+  <div class="card chats-shell">
+    <div class="chats-rule-banner">
+      <span class="badge badge-purple">50 XABAR LIMITI</span>
+      <span>
+        Bu umumiy chatda eng so'nggi <strong>50 ta</strong> xabar saqlanadi: har safar
+        <strong>1 ta</strong> yangi xabar qo'shilsa, eng eski <strong>1 ta</strong> xabar avtomatik o'chiriladi.
+      </span>
+    </div>
+
+    <div id="globalChatMessages" class="chats-feed">
+      <div class="chats-empty">Xabarlar yuklanmoqda...</div>
+    </div>
+
+    <div id="globalChatComposerWrap" class="chats-composer-wrap">
+      <form id="globalChatForm" class="chats-form" style="display:none;">
+        <input
+          id="globalChatInput"
+          class="input"
+          type="text"
+          maxlength="1000"
+          placeholder="Hammaga xabar yozing... (masalan: CS2 ga +1 kerak!)"
+          autocomplete="off"
+          required
+        />
+        <button type="submit" class="btn btn-primary" id="globalChatSendBtn">Yuborish</button>
+      </form>
+
+      <div id="globalChatLoginPrompt" class="chats-login-prompt" style="display:none;">
+        <span>Xabar yozish uchun tizimga kiring — hozir faqat o'qishingiz mumkin.</span>
+        <a href="{% url 'page-auth' %}" class="btn btn-primary btn-sm">Kirish / Ro'yxatdan o'tish</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'main/js/chats.js' %}"></script>
+{% endblock %}

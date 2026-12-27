@@ -5,6 +5,8 @@ from .views import (
     AccountView,
     ChangePasswordView,
     GameListView,
+    GlobalChatMessageDeleteView,
+    GlobalChatMessageListCreateView,
     LFGPostViewSet,
     LoginView,
     LogoutView,
@@ -60,6 +62,10 @@ urlpatterns = [
     path("matches/<int:pk>/result/", MatchResultView.as_view(), name="match-result"),
     path("matches/<int:pk>/submit-proof/", MatchProofSubmitView.as_view(), name="match-submit-proof"),
     path("matches/<int:pk>/dispute/", MatchDisputeView.as_view(), name="match-dispute"),
+
+    # Global Chat (rolling 50 messages)
+    path("chats/", GlobalChatMessageListCreateView.as_view(), name="global-chat-list"),
+    path("chats/<int:pk>/", GlobalChatMessageDeleteView.as_view(), name="global-chat-delete"),
 
     # Router endpoints (/api/lfg/, /api/teams/, /api/tournaments/)
     path("", include(router.urls)),

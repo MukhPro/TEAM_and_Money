@@ -5,6 +5,7 @@ from rest_framework import serializers
 
 from .models import (
     Game,
+    GlobalChatMessage,
     LFGPost,
     Match,
     MatchProof,
@@ -369,6 +370,75 @@ class TeamMessageSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         validated_data["is_censored"] = getattr(self, "_was_masked", False)
         return super().create(validated_data)
+
+
+class GlobalChatMessageSerializer(serializers.ModelSerializer):
+    sender_username = serializers.CharField(source="sender.username", read_only=True)
+    sender_nickname = serializers.SerializerMethodField()
+    sender_site_rank = serializers.SerializerMethodField()
+    sender_site_rank_label = serializers.SerializerMethodField()
+    sender_is_staff = serializers.BooleanField(source="sender.is_staff", read_only=True)
+    sender_is_superuser = serializers.BooleanField(source="sender.is_superuser", read_only=True)
+    was_censored = serializers.SerializerMethodField()
+
+    class Meta:
+        model = GlobalChatMessage
+        fields = [
+            "id",
+            "sender",
+            "sender_username",
+            "sender_nickname",
+            "sender_site_rank",
+            "sender_site_rank_label",
+            "sender_is_staff",
+            "sender_is_superuser",
+            "content",
+            "is_censored",
+            "was_censored",
+            "created_at",
+        ]
+        read_only_fields = ["sender", "is_censored", "created_at"]
+
+    def get_sender_nickname(self, obj):
+        try:
+            return obj.sender.player_profile.nickname
+        except PlayerProfile.DoesNotExist:
+            return obj.sender.username
+
+    def get_sender_site_rank(self, obj):
+        try:
+            return obj.sender.player_profile.site_rank or ""
+        except PlayerProfile.DoesNotExist:
+            return ""
+
+    def get_sender_site_rank_label(self, obj):
+        try:
+            return obj.sender.player_profile.get_site_rank_display() or ""
+        except PlayerProfile.DoesNotExist:
+            return ""
+
+    def get_was_censored(self, obj):
+        return bool(obj.is_censored)
+
+    def validate_content(self, value):
+        cleaned = value.strip()
+        if not cleaned:
+            raise serializers.ValidationError("Xabar matni bo'sh bo'lishi mumkin emas.")
+        masked, was_masked = mask_profanity(cleaned)
+        self._was_masked = was_masked
+        return masked
+
+    @transaction.atomic
+    def create(self, validated_data):
+        validated_data["is_censored"] = getattr(self, "_was_masked", False)
+        msg = super().create(validated_data)
+        keep_ids = list(
+            GlobalChatMessage.objects.order_by("-id").values_list("id", flat=True)[
+                : GlobalChatMessage.MAX_MESSAGES
+            ]
+        )
+        GlobalChatMessage.objects.exclude(id__in=keep_ids).delete()
+        return msg
 
 
 class MatchProofSerializer(serializers.ModelSerializer):

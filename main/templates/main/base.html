@@ -30,6 +30,7 @@
         <a href="{% url 'page-lfg' %}" class="nav-link {% if request.resolver_match.url_name == 'page-lfg' %}active{% endif %}">Squad Finder</a>
         <a href="{% url 'page-teams' %}" class="nav-link {% if request.resolver_match.url_name == 'page-teams' %}active{% endif %}">Jamoalar</a>
         <a href="{% url 'page-tournaments' %}" class="nav-link {% if request.resolver_match.url_name == 'page-tournaments' %}active{% endif %}">Turnirlar</a>
+        <a href="{% url 'page-chats' %}" class="nav-link {% if request.resolver_match.url_name == 'page-chats' %}active{% endif %}">Chats</a>
         <div class="nav-auth" id="navAuth">
           <a href="{% url 'page-auth' %}" class="btn btn-primary btn-sm">Kirish / Ro'yxatdan o'tish</a>
         </div>
@@ -50,6 +51,7 @@
         <a href="{% url 'page-lfg' %}">LFG</a>
         <a href="{% url 'page-teams' %}">Jamoalar</a>
         <a href="{% url 'page-tournaments' %}">Turnirlar</a>
+        <a href="{% url 'page-chats' %}">Chats</a>
         <a href="/api/" target="_blank">REST API</a>
       </div>
     </div>
